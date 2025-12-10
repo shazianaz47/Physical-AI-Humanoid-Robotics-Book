@@ -1,0 +1,91 @@
+.contentDisplay {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.header {
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 1rem;
+  margin-bottom: 2rem;
+}
+
+.title {
+  margin: 0 0 1rem 0;
+  font-size: 2.5rem;
+  color: #252525;
+}
+
+.metadata {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.level {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: bold;
+  color: white;
+}
+
+.level1 {
+  background-color: #4caf50;
+}
+
+.level2 {
+  background-color: #8bc34a;
+}
+
+.level3 {
+  background-color: #ff9800;
+}
+
+.level4 {
+  background-color: #ff5722;
+}
+
+.level5 {
+  background-color: #f44336;
+}
+
+.type {
+  background-color: #2196f3;
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: bold;
+}
+
+.learningObjectives, .prerequisites {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background-color: #f9f9f9;
+  border-left: 4px solid #2196f3;
+  border-radius: 0 4px 4px 0;
+}
+
+.learningObjectives h2, .prerequisites h2 {
+  margin-top: 0;
+  color: #2196f3;
+}
+
+.content {
+  margin: 2rem 0;
+  line-height: 1.6;
+}
+
+.content img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .contentDisplay {
+    padding: 1rem 0.5rem;
+  }
+  
+  .title {
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,449 @@
+openapi: 3.0.1
+info:
+  title: Physical AI & Humanoid Robotics Book API
+  description: API for the Docusaurus-based textbook with RAG chatbot functionality
+  version: 1.0.0
+servers:
+  - url: https://api.example.com/v1
+    description: Production server
+  - url: https://staging-api.example.com/v1
+    description: Staging server
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistration'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid input
+        '409':
+          description: User already exists
+
+  /auth/login:
+    post:
+      summary: User login
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLogin'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+
+  /content:
+    get:
+      summary: Get all book content (modules/chapters)
+      tags:
+        - Content
+      parameters:
+        - name: contentType
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [module, chapter, lesson, exercise, project, glossary]
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of content items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookContent'
+      security:
+        - bearerAuth: []
+
+  /content/{id}:
+    get:
+      summary: Get specific content by ID
+      tags:
+        - Content
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Content details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookContent'
+        '404':
+          description: Content not found
+      security:
+        - bearerAuth: []
+
+  /content/search:
+    get:
+      summary: Search content by keywords
+      tags:
+        - Content
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookContent'
+      security:
+        - bearerAuth: []
+
+  /chatbot/query:
+    post:
+      summary: Query the RAG chatbot
+      tags:
+        - Chatbot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatbotQuery'
+      responses:
+        '200':
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatbotResponse'
+      security:
+        - bearerAuth: []
+
+  /users/{id}/progress:
+    get:
+      summary: Get user progress for all content
+      tags:
+        - User Progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User progress details
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserProgress'
+      security:
+        - bearerAuth: []
+
+    post:
+      summary: Update user progress for specific content
+      tags:
+        - User Progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProgress'
+      responses:
+        '200':
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProgress'
+
+  /translate:
+    post:
+      summary: Translate content to target language
+      tags:
+        - Translation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslationRequest'
+      responses:
+        '200':
+          description: Translated content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Translation'
+      security:
+        - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    UserRegistration:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [student, instructor, admin]
+          default: student
+
+    UserLogin:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          type: string
+          enum: [student, instructor, admin]
+        createdAt:
+          type: string
+          format: date-time
+        lastLoginAt:
+          type: string
+          format: date-time
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT token for authentication
+        user:
+          $ref: '#/components/schemas/User'
+
+    BookContent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        content:
+          type: string
+          description: Markdown/MDX formatted content
+        contentType:
+          type: string
+          enum: [module, chapter, lesson, exercise, project, glossary]
+        level:
+          type: integer
+          minimum: 1
+          maximum: 5
+        prerequisites:
+          type: array
+          items:
+            type: string
+            format: uuid
+        learningObjectives:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        authorId:
+          type: string
+          format: uuid
+        parentId:
+          type: string
+          format: uuid
+        order:
+          type: integer
+
+    ChatbotQuery:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          description: The question from the user
+        context:
+          type: string
+          description: Optional context for the query
+
+    ChatbotResponse:
+      type: object
+      properties:
+        response:
+          type: string
+          description: The AI-generated response to the query
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: IDs of content that this response is based on
+        confidenceScore:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: Confidence score of the response
+
+    UserProgress:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        contentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+        completionPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+        lastAccessedAt:
+          type: string
+          format: date-time
+        notes:
+          type: string
+
+    UpdateProgress:
+      type: object
+      required:
+        - contentId
+        - status
+      properties:
+        contentId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [not_started, in_progress, completed]
+        completionPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+
+    TranslationRequest:
+      type: object
+      required:
+        - contentId
+        - targetLanguage
+      properties:
+        contentId:
+          type: string
+          format: uuid
+        targetLanguage:
+          type: string
+          description: ISO 639-1 language code (e.g., 'ur' for Urdu)
+
+    Translation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        contentId:
+          type: string
+          format: uuid
+        targetLanguage:
+          type: string
+          description: ISO 639-1 language code
+        translatedContent:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
